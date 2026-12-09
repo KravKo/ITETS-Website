@@ -65,12 +65,14 @@ export const siteConfig = {
       news: 'News',
       teams: 'Teams',
       members: 'Members',
+      links: 'Links',
     },
     csvUrls: {
       events: '',
       news: '',
       teams: '',
       members: '',
+      links: '',
     },
     appsScriptUrl: '',
     cacheTtlMs: 5 * 60 * 1000, // 5 minutes

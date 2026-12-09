@@ -3,7 +3,7 @@ import './styles/components.css';
 import './styles/responsive.css';
 
 import { bindNavbarEvents, renderNavbar } from './components/Navbar.js';
-import { renderFooter } from './components/Footer.js';
+import { refreshFooterLinks, renderFooter } from './components/Footer.js';
 import { closeEventModal } from './components/EventCard.js';
 import { closeLightbox } from './components/Gallery.js';
 import { assetUrl } from './utils/dom.js';
@@ -15,7 +15,7 @@ import { renderEventsPage, mountEventsPage } from './pages/events.js';
 import { renderGalleryPage, mountGalleryPage } from './pages/gallery.js';
 import { renderTeamsPage, mountTeamsPage } from './pages/teams.js';
 import { renderNewsPage, mountNewsPage } from './pages/news.js';
-import { renderJoinPage } from './pages/join.js';
+import { renderJoinPage, mountJoinPage } from './pages/join.js';
 import { renderNotFoundPage } from './pages/notFound.js';
 
 const ROUTES = {
@@ -51,6 +51,7 @@ const ROUTES = {
   '/join': {
     title: 'Join ITETS | NCIT College',
     render: renderJoinPage,
+    mount: mountJoinPage,
   },
 };
 
@@ -105,6 +106,7 @@ function renderRoute(rawPath, { scroll = true } = {}) {
 
   bindNavbarEvents();
   initScrollMotion();
+  refreshFooterLinks();
 
   if (scroll) {
     window.scrollTo({ top: 0, behavior: 'instant' });

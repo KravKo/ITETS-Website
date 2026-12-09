@@ -366,3 +366,105 @@ export async function fetchTeamsAndMembers(options = {}) {
     stale: Boolean(teamsRes.stale || membersRes.stale),
   };
 }
+
+let cachedLinksMap = {};
+let inflightLinksPromise = null;
+
+function normalizeLinkKey(rawKey) {
+  return String(rawKey || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+}
+
+function buildLinksMap(rows) {
+  const map = {};
+  if (!Array.isArray(rows) || rows.length === 0) return map;
+
+  // Guard against Google gviz falling back to the first tab (e.g. Events)
+  // when the `Links` tab has not been created in the spreadsheet yet.
+  const first = rows[0];
+  const hasKeyCol =
+    Object.prototype.hasOwnProperty.call(first, 'key') ||
+    Object.prototype.hasOwnProperty.call(first, 'link_key') ||
+    Object.prototype.hasOwnProperty.call(first, 'name');
+  const hasValueCol =
+    Object.prototype.hasOwnProperty.call(first, 'url') ||
+    Object.prototype.hasOwnProperty.call(first, 'value') ||
+    Object.prototype.hasOwnProperty.call(first, 'link');
+
+  if (!hasKeyCol || !hasValueCol) {
+    return map;
+  }
+
+  for (const row of rows) {
+    const key = normalizeLinkKey(row.key ?? row.link_key ?? row.name);
+    const rawVal = String(row.url ?? row.value ?? row.link ?? '').trim();
+    if (!key || !rawVal) continue;
+    map[key] = rawVal;
+  }
+
+  return map;
+}
+
+/**
+ * Returns the latest resolved site links (Google Sheets `Links` tab
+ * merged over defaults from `src/config/config.js`).
+ */
+export function getResolvedSiteLinks() {
+  const l = cachedLinksMap;
+  const pickUrl = (sheetVal, fallbackVal) => safeUrl(sheetVal) || safeUrl(fallbackVal);
+  const rawEmail = (l.email || l.club_email || siteConfig.contact.email || '').trim().replace(/^mailto:/i, '');
+
+  return {
+    email: rawEmail,
+    socials: {
+      instagram: pickUrl(l.instagram || l.instagram_url, siteConfig.contact.socials?.instagram),
+      facebook: pickUrl(l.facebook || l.facebook_url, siteConfig.contact.socials?.facebook),
+      linkedin: pickUrl(l.linkedin || l.linkedin_url, siteConfig.contact.socials?.linkedin),
+      github: pickUrl(l.github || l.github_url, siteConfig.contact.socials?.github),
+    },
+    googleForms: {
+      membershipUrl: pickUrl(l.membership_url || l.membership || l.join_url, siteConfig.googleForms.membershipUrl),
+      membershipEmbedUrl: pickUrl(l.membership_embed_url || l.membership_embed, siteConfig.googleForms.membershipEmbedUrl),
+      teamApplicationUrl: pickUrl(l.team_application_url || l.team_url, siteConfig.googleForms.teamApplicationUrl),
+      contactUrl: pickUrl(l.contact_url || l.contact, siteConfig.googleForms.contactUrl),
+      contactEmbedUrl: pickUrl(l.contact_embed_url || l.contact_embed, siteConfig.googleForms.contactEmbedUrl),
+    },
+    campusImage: normalizeImageUrl(l.campus_image || l.campus_photo || siteConfig.brand.campusImage, 1600),
+    galleryApiUrl: pickUrl(l.gallery_api_url || l.gallery_url, siteConfig.googleDrive.galleryApiUrl),
+  };
+}
+
+/**
+ * Fetches dynamic site links from the `Links` tab in Google Sheets.
+ * @param {{ forceRefresh?: boolean }} [options]
+ */
+export async function fetchLinks(options = {}) {
+  if (!options.forceRefresh && inflightLinksPromise) {
+    return inflightLinksPromise;
+  }
+
+  const task = (async () => {
+    const result = await fetchSheetTab('links', options);
+    if (result.status !== 'ready') {
+      return { ...result, links: getResolvedSiteLinks() };
+    }
+
+    cachedLinksMap = buildLinksMap(result.rows);
+    return {
+      status: 'ready',
+      raw: cachedLinksMap,
+      links: getResolvedSiteLinks(),
+    };
+  })();
+
+  if (!options.forceRefresh) {
+    inflightLinksPromise = task.finally(() => {
+      inflightLinksPromise = null;
+    });
+    return inflightLinksPromise;
+  }
+
+  return task;
+}

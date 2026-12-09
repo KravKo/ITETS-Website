@@ -1,6 +1,7 @@
-import siteConfig from '../config/config.js';
+import { fetchLinks, getResolvedSiteLinks } from '../services/googleSheets.js';
 import { escapeHtml, safeUrl } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
+import { refreshScrollReveals } from '../utils/scrollMotion.js';
 
 const AVAILABLE_TEAMS = [
   {
@@ -35,13 +36,13 @@ const AVAILABLE_TEAMS = [
   },
 ];
 
-export function renderJoinPage() {
-  const { googleForms, contact } = siteConfig;
+function buildJoinHtml() {
+  const { googleForms, email: resolvedEmail } = getResolvedSiteLinks();
   const membershipUrl = safeUrl(googleForms.membershipUrl);
   const membershipEmbedUrl = safeUrl(googleForms.membershipEmbedUrl);
   const teamApplicationUrl = safeUrl(googleForms.teamApplicationUrl);
   const contactUrl = safeUrl(googleForms.contactUrl);
-  const email = (contact.email || '').trim();
+  const email = (resolvedEmail || '').trim();
 
   return `
     <section class="page-hero">
@@ -191,8 +192,9 @@ export function renderJoinPage() {
                 <div class="state-box__icon">${icon('info')}</div>
                 <h3 class="state-box__title">Membership Google Form link not configured yet</h3>
                 <p class="state-box__desc">
-                  Committee maintainers can activate the "Apply Now" button and embedded form by setting
-                  <code>googleForms.membershipUrl</code> (and optional <code>membershipEmbedUrl</code>) in <code>src/config/config.js</code>.
+                  Committee maintainers can activate the "Apply Now" button and embedded form by adding a
+                  <code>membership_url</code> row in the Google Sheets <code>Links</code> tab (or setting
+                  <code>googleForms.membershipUrl</code> in <code>src/config/config.js</code>).
                 </p>
                 ${
                   contactUrl
@@ -207,4 +209,16 @@ export function renderJoinPage() {
       </div>
     </section>
   `;
+}
+
+export function renderJoinPage() {
+  return `<div id="join-page-root">${buildJoinHtml()}</div>`;
+}
+
+export async function mountJoinPage() {
+  await fetchLinks().catch(() => {});
+  const root = document.getElementById('join-page-root');
+  if (!root || !document.body.contains(root)) return;
+  root.innerHTML = buildJoinHtml();
+  refreshScrollReveals(root);
 }

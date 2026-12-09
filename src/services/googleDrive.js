@@ -1,4 +1,5 @@
 import siteConfig from '../config/config.js';
+import { fetchLinks, getResolvedSiteLinks } from './googleSheets.js';
 import { safeUrl } from '../utils/dom.js';
 
 const CACHE_KEY = 'itets-drive-gallery-v1';
@@ -43,7 +44,9 @@ function writeGalleryCache(data) {
  * @returns {Promise<{ status: 'ready' | 'unconfigured' | 'error', events: Array<object>, error?: string, stale?: boolean }>}
  */
 export async function fetchGallery(options = {}) {
-  const apiUrl = (siteConfig.googleDrive.galleryApiUrl || '').trim();
+  await fetchLinks(options).catch(() => {});
+  const dynamicApiUrl = getResolvedSiteLinks().galleryApiUrl;
+  const apiUrl = (dynamicApiUrl || siteConfig.googleDrive.galleryApiUrl || '').trim();
   if (!apiUrl) {
     return { status: 'unconfigured', events: [] };
   }

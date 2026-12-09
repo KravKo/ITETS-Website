@@ -1,5 +1,5 @@
 import siteConfig from '../config/config.js';
-import { fetchEvents, fetchNews, normalizeImageUrl } from '../services/googleSheets.js';
+import { fetchEvents, fetchLinks, fetchNews, getResolvedSiteLinks, normalizeImageUrl } from '../services/googleSheets.js';
 import { openEventModal } from '../components/EventCard.js';
 import { renderNewsCard } from '../components/NewsCard.js';
 import { renderEmptyState, renderErrorState, renderSkeletonGrid } from '../components/States.js';
@@ -39,7 +39,8 @@ function pickNearestUpcomingEvent(events) {
 
 export function renderHomePage() {
   const { brand } = siteConfig;
-  const campusSrc = normalizeImageUrl(brand.campusImage, 1600) || assetUrl('images/ncit-campus.jpg');
+  const resolved = getResolvedSiteLinks();
+  const campusSrc = normalizeImageUrl(resolved.campusImage, 1600) || assetUrl('images/ncit-campus.jpg');
 
   return `
     <section class="hero-stage" aria-label="ITETS Hero">
@@ -157,6 +158,7 @@ export function renderHomePage() {
             <span>NCIT College Campus</span>
           </div>
           <img
+            id="home-campus-img"
             src="${escapeHtml(campusSrc)}"
             alt="NCIT College Campus, Balkumari, Lalitpur"
             class="campus-showcase__img"
@@ -197,6 +199,15 @@ export function renderHomePage() {
 export async function mountHomePage() {
   loadNearestUpcomingEvent();
   loadHomeNews();
+  syncHomeDynamicCampus();
+}
+
+async function syncHomeDynamicCampus() {
+  const { links } = await fetchLinks().catch(() => ({ links: null }));
+  const img = document.getElementById('home-campus-img');
+  if (!img || !links?.campusImage) return;
+  img.style.display = '';
+  img.src = links.campusImage;
 }
 
 async function loadNearestUpcomingEvent() {

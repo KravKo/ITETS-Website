@@ -167,6 +167,28 @@ Create **one** Google Spreadsheet under the official ITETS Google account with *
 | `batch` | `2022` | Optional batch year |
 | `published` | `TRUE` | Only `TRUE` members appear |
 
+#### Tab 5: `Links` (Dynamic Registration, Forms, Social & Contact Links)
+Manage all site-wide registration, form, contact, and social URLs directly from Google Sheets without editing code or redeploying:
+
+| Column | Example | Notes |
+|---|---|---|
+| `key` | `membership_url` | Link identifier (see supported keys below) |
+| `url` | `https://forms.gle/...` | Destination URL (or email address for `email`) |
+| `published` | `TRUE` | Only `TRUE` rows are active (optional; defaults active if column omitted) |
+
+Supported `key` values in the `Links` tab:
+- `membership_url` — Join ITETS "Apply Now" Google Form URL
+- `membership_embed_url` — Optional embedded Google Form URL (`?embedded=true`)
+- `team_application_url` — Team Application Google Form URL
+- `contact_url` — Contact & Feedback Google Form URL
+- `contact_embed_url` — Optional embedded Contact Form URL
+- `email` — Official club email address shown in the footer
+- `instagram`, `facebook`, `linkedin`, `github` — Official social media profile URLs
+- `campus_image` — Optional NCIT campus photo URL override (supports Drive share links)
+- `gallery_api_url` — Optional Google Apps Script `/exec` URL override
+
+*(Any key not set in the `Links` tab falls back to [`src/config/config.js`](src/config/config.js).)*
+
 #### Connecting the Spreadsheet
 1. Click **Share** on the Google Sheet -> set General Access to **Anyone with the link -> Viewer** (read-only).
    > **Privacy rule:** Keep this spreadsheet strictly for **public** website data. Never put Google Form responses or personal phone numbers/private emails in this sheet.

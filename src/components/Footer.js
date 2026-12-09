@@ -1,4 +1,5 @@
 import siteConfig from '../config/config.js';
+import { fetchLinks, getResolvedSiteLinks } from '../services/googleSheets.js';
 import { assetUrl, escapeHtml, safeUrl } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
 
@@ -10,16 +11,18 @@ const SOCIAL_META = [
 ];
 
 /**
- * Renders the global site footer with configurable contact & social links.
+ * Renders the global site footer with configurable + Google Sheets `Links`
+ * contact and social links.
  * @returns {string}
  */
 export function renderFooter() {
-  const { brand, contact, googleForms } = siteConfig;
+  const { brand } = siteConfig;
+  const links = getResolvedSiteLinks();
   const year = new Date().getFullYear();
 
-  const email = (contact.email || '').trim();
+  const email = (links.email || '').trim();
   const socialLinks = SOCIAL_META.map((item) => {
-    const href = safeUrl(contact.socials?.[item.key] || '');
+    const href = safeUrl(links.socials?.[item.key] || '');
     if (!href) return '';
     return `
       <a
@@ -37,10 +40,10 @@ export function renderFooter() {
     .filter(Boolean)
     .join('');
 
-  const contactFormUrl = safeUrl(googleForms.contactUrl);
+  const contactFormUrl = safeUrl(links.googleForms.contactUrl);
 
   return `
-    <footer class="footer">
+    <footer id="site-footer" class="footer">
       <div class="container">
         <div class="footer__grid">
           <div>
@@ -103,4 +106,20 @@ export function renderFooter() {
       </div>
     </footer>
   `;
+}
+
+/**
+ * Fetches dynamic links from the Google Sheets `Links` tab and refreshes
+ * the footer in place once resolved.
+ */
+export async function refreshFooterLinks() {
+  await fetchLinks().catch(() => {});
+  const footerEl = document.getElementById('site-footer');
+  if (!footerEl) return;
+  const wrapper = document.createElement('div');
+  wrapper.innerHTML = renderFooter().trim();
+  const nextFooter = wrapper.firstElementChild;
+  if (nextFooter) {
+    footerEl.replaceWith(nextFooter);
+  }
 }
