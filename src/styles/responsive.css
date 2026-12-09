@@ -1,0 +1,93 @@
+/* ==========================================================================
+   ITETS Responsive Rules (Mobile-First Breakpoints & Reflow)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .hero-stage__bottom {
+    grid-template-columns: 1fr;
+    align-items: stretch;
+  }
+
+  .grid--4,
+  .gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 880px) {
+  .navbar__nav,
+  .navbar__join {
+    display: none;
+  }
+
+  .navbar__menu-btn {
+    display: inline-flex;
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 16px;
+  }
+
+  .section {
+    padding-block: 48px;
+  }
+
+  .hero-stage {
+    padding-top: calc(var(--header-height) + 12px);
+    padding-bottom: 24px;
+  }
+
+  .page-hero {
+    padding-block: calc(var(--header-height) + 28px) 24px;
+  }
+
+  .grid--2,
+  .grid--3,
+  .grid--4,
+  .gallery-grid,
+  .footer__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .campus-showcase__content {
+    padding: 20px;
+  }
+
+  .campus-showcase__glass {
+    padding: 18px 20px;
+  }
+
+  .search-field {
+    width: 100%;
+  }
+
+  .lightbox__stage {
+    gap: 8px;
+  }
+
+  .lightbox__btn {
+    width: 38px;
+    height: 38px;
+  }
+}
