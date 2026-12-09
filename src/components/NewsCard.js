@@ -44,13 +44,6 @@ export function renderNewsCard(item) {
           >
             Read More
           </button>
-          ${
-            item.externalUrl
-              ? `<a href="${escapeHtml(item.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">
-                  Open Link ${icon('external-link')}
-                </a>`
-              : ''
-          }
         </div>
       </div>
     </article>
@@ -104,13 +97,6 @@ export function openNewsModal(item) {
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end;">
           <button type="button" class="btn btn--secondary" data-close-news-modal>Close</button>
-          ${
-            item.externalUrl
-              ? `<a href="${escapeHtml(item.externalUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--primary">
-                  Open External Link ${icon('external-link')}
-                </a>`
-              : ''
-          }
         </div>
       </div>
     </div>

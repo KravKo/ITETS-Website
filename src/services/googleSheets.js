@@ -309,7 +309,6 @@ export async function fetchNews(options = {}) {
         date: row.date || '',
         category: row.category || 'Updates',
         image: normalizeImageUrl(row.image, 1200),
-        externalUrl: safeUrl(row.external_url),
       };
     })
     .sort((a, b) => dateTimestamp(b.date) - dateTimestamp(a.date));

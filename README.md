@@ -145,7 +145,6 @@ Create **one** Google Spreadsheet under the official ITETS Google account with *
 | `date` | `2026-03-20` | Used to sort latest posts first |
 | `category` | `Announcements` | e.g., `Announcements`, `Events`, `Opportunities`, `Workshops`, `Club Updates` |
 | `image` | `https://...` | Optional cover image |
-| `external_url` | `https://...` | Optional external link button (`Open Link`) |
 | `published` | `TRUE` | Only `TRUE` rows appear on the website |
 
 #### Tab 3: `Teams`
