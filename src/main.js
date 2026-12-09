@@ -5,6 +5,7 @@ import './styles/responsive.css';
 import { bindNavbarEvents, renderNavbar } from './components/Navbar.js';
 import { refreshFooterLinks, renderFooter } from './components/Footer.js';
 import { closeEventModal } from './components/EventCard.js';
+import { closeNewsModal } from './components/NewsCard.js';
 import { closeLightbox } from './components/Gallery.js';
 import { assetUrl } from './utils/dom.js';
 import { initScrollMotion } from './utils/scrollMotion.js';
@@ -81,6 +82,7 @@ function renderRoute(rawPath, { scroll = true } = {}) {
   const activeVersion = renderVersion;
 
   closeEventModal();
+  closeNewsModal();
   closeLightbox();
 
   const path = normalizeRoutePath(rawPath);

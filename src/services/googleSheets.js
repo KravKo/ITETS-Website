@@ -294,15 +294,24 @@ export async function fetchNews(options = {}) {
   }
 
   const items = result.rows
-    .map((row, idx) => ({
-      id: row.id || `news-${idx + 1}`,
-      title: row.title || 'Untitled Announcement',
-      description: row.description || '',
-      date: row.date || '',
-      category: row.category || 'Updates',
-      image: normalizeImageUrl(row.image, 1200),
-      externalUrl: safeUrl(row.external_url),
-    }))
+    .map((row, idx) => {
+      const previewDescription =
+        row.preview_description || row.short_description || row.summary || row.description || '';
+      const fullDescription =
+        row.full_description || row.content || row.description || previewDescription;
+
+      return {
+        id: row.id || `news-${idx + 1}`,
+        title: row.title || 'Untitled Announcement',
+        description: previewDescription,
+        previewDescription,
+        fullDescription,
+        date: row.date || '',
+        category: row.category || 'Updates',
+        image: normalizeImageUrl(row.image, 1200),
+        externalUrl: safeUrl(row.external_url),
+      };
+    })
     .sort((a, b) => dateTimestamp(b.date) - dateTimestamp(a.date));
 
   return { ...result, items };

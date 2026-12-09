@@ -140,11 +140,12 @@ Create **one** Google Spreadsheet under the official ITETS Google account with *
 |---|---|---|
 | `id` | `call-for-volunteers` | Unique ID |
 | `title` | `Call for Technical Volunteers` | Post title |
-| `description` | `ITETS is looking for student mentors...` | Summary/body |
+| `preview_description` | `ITETS is looking for student mentors...` | Short preview shown on the card (falls back to `description`) |
+| `full_description` | `Detailed announcement text...` | Full text shown in the popup modal (falls back to `description`) |
 | `date` | `2026-03-20` | Used to sort latest posts first |
 | `category` | `Announcements` | e.g., `Announcements`, `Events`, `Opportunities`, `Workshops`, `Club Updates` |
 | `image` | `https://...` | Optional cover image |
-| `external_url` | `https://...` | Optional link (`Read More`) |
+| `external_url` | `https://...` | Optional external link button (`Open Link`) |
 | `published` | `TRUE` | Only `TRUE` rows appear on the website |
 
 #### Tab 3: `Teams`

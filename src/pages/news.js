@@ -1,5 +1,5 @@
 import { fetchNews } from '../services/googleSheets.js';
-import { renderNewsCard } from '../components/NewsCard.js';
+import { openNewsModal, renderNewsCard } from '../components/NewsCard.js';
 import { renderEmptyState, renderErrorState, renderSkeletonGrid } from '../components/States.js';
 import { escapeHtml } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
@@ -73,6 +73,14 @@ export async function mountNewsPage() {
       el.setAttribute('data-reveal-delay', String((idx % 3) * 75));
     });
     refreshScrollReveals(root);
+
+    root.querySelectorAll('[data-open-news]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-news');
+        const found = posts.find((p) => p.id === id);
+        if (found) openNewsModal(found);
+      });
+    });
   };
 
   const renderCategoryPills = () => {

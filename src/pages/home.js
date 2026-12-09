@@ -1,7 +1,7 @@
 import siteConfig from '../config/config.js';
 import { fetchEvents, fetchLinks, fetchNews, getResolvedSiteLinks, normalizeImageUrl } from '../services/googleSheets.js';
 import { openEventModal } from '../components/EventCard.js';
-import { renderNewsCard } from '../components/NewsCard.js';
+import { openNewsModal, renderNewsCard } from '../components/NewsCard.js';
 import { renderEmptyState, renderErrorState, renderSkeletonGrid } from '../components/States.js';
 import { assetUrl, dateTimestamp, escapeHtml } from '../utils/dom.js';
 import { icon } from '../utils/icons.js';
@@ -320,4 +320,12 @@ async function loadHomeNews() {
     el.setAttribute('data-reveal-delay', String(idx * 80));
   });
   refreshScrollReveals(container);
+
+  container.querySelectorAll('[data-open-news]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-open-news');
+      const found = latest.find((n) => n.id === id);
+      if (found) openNewsModal(found);
+    });
+  });
 }
